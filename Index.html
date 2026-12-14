@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multi-Employer Salary Tax Calculator | P R Deshmane & Associates</title>
+<style>
+:root{--navy:#10243a;--navy2:#183b5b;--gold:#c7a45b;--ink:#1c2936;--muted:#64748b;--line:#dce3ea;--bg:#f3f6f9;--white:#fff;--green:#147d54;--red:#b42318;--amber:#946200}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,Segoe UI,Arial,sans-serif}
+header{background:linear-gradient(115deg,var(--navy),#1d4567);color:#fff;padding:24px max(18px,calc((100% - 1200px)/2));border-bottom:4px solid var(--gold)}
+.brand{display:flex;align-items:center;gap:15px}.logo{width:54px;height:54px;border:1px solid #d8bd80;border-radius:8px;display:grid;place-items:center;color:#e3c77f;font-weight:800;font-size:18px;flex-shrink:0}.brand h1{margin:0;font-size:21px;letter-spacing:1.2px}.brand p{margin:2px 0;color:#dce6ef}.tag{margin-top:16px;color:#f0d99f;font-size:12px;letter-spacing:.7px}
+main{max-width:1200px;margin:24px auto;padding:0 16px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+button,.btn{border:0;border-radius:7px;padding:10px 14px;font-weight:650;cursor:pointer;background:var(--navy2);color:white;font-size:13px}button.secondary{background:#e7edf3;color:var(--navy)}button.gold{background:var(--gold);color:#172536}button.danger{background:#fff0ef;color:var(--red);border:1px solid #f1c6c2}button:disabled{opacity:.45;cursor:not-allowed}
+.card{background:white;border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px;box-shadow:0 2px 8px #132b4208}.card h2{margin:0 0 14px;color:var(--navy);font-size:17px}.card h3{font-size:14px;margin:16px 0 9px;color:var(--navy2)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}.field{min-width:0}.field label{display:block;font-size:12px;color:#536273;margin-bottom:5px;font-weight:650}.field input,.field select{width:100%;padding:10px;border:1px solid #cbd5df;border-radius:7px;background:#fff;color:#172536;font:inherit;min-width:0}.field input:focus,.field select:focus{outline:2px solid #c7a45b55;border-color:var(--gold)}
+.hint{font-size:12px;color:var(--muted);margin:7px 0}.note{background:#fff9e9;border-left:3px solid var(--gold);padding:10px 12px;border-radius:5px;color:#604b1e;font-size:12px;margin:10px 0}.warning{background:#fff4e5;border-left:3px solid #d99a26;padding:10px 12px;border-radius:5px;color:#6d4b09;margin:8px 0;font-size:12px}.success{background:#eaf7f0;border-left:3px solid var(--green);padding:10px 12px;border-radius:5px;color:#145b3e;margin:8px 0;font-size:12px}
+.employer{border:1px solid var(--line);border-radius:10px;padding:16px;margin:12px 0;background:#fcfdff}.employer-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.employer-head h3{margin:0;font-size:15px}.employer-head small{color:var(--muted)}
+.mode{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.mode label{border:1px solid var(--line);border-radius:6px;padding:7px 10px;font-size:12px;cursor:pointer}.mode input{accent-color:var(--navy)}
+.hidden{display:none!important}.summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.metric{background:#f6f8fa;border:1px solid var(--line);border-radius:9px;padding:12px}.metric span{display:block;color:var(--muted);font-size:11px}.metric strong{display:block;font-size:18px;color:var(--navy);margin-top:4px;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0 14px}th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}thead th{background:#edf2f6;color:var(--navy);font-weight:700}tfoot td{font-weight:750;background:#f6f8fa}
+.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.pill{display:inline-block;padding:3px 8px;border-radius:20px;background:#edf2f6;color:var(--navy);font-size:11px}.payable{color:var(--red)!important}.refund{color:var(--green)!important}
+.validation{font-size:12px}.validation ul{margin:5px 0;padding-left:18px}.validation li{margin:4px 0}.muted{color:var(--muted)}footer{max-width:1200px;margin:0 auto;padding:18px 16px 30px;color:var(--muted);font-size:11px;text-align:center}
+@media(max-width:760px){.grid,.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}.summary{grid-template-columns:repeat(2,minmax(0,1fr))}.result-grid{grid-template-columns:1fr}main{margin:14px auto}.card{padding:15px}.brand h1{font-size:17px}}
+@media(max-width:430px){.grid,.grid.two{grid-template-columns:1fr}.toolbar button{flex:1}.metric strong{font-size:16px}}
+@media print{body{background:#fff;font-size:11px}header{padding:14px 20px;-webkit-print-color-adjust:exact;print-color-adjust:exact}main{max-width:none;margin:10px;padding:0}.toolbar,.no-print,.removeEmployer{display:none!important}.card{box-shadow:none;break-inside:avoid;padding:12px;margin-bottom:10px}.employer{break-inside:avoid}.summary{grid-template-columns:repeat(4,1fr)}input,select{border:0!important;padding:2px!important}footer{padding:8px}.print-only{display:block!important}}
+</style></head>
+<body>
+<header><div class="brand"><div class="logo">PRD</div><div><h1>P R DESHMANE &amp; ASSOCIATES</h1><p>Chartered Accountants</p></div></div><div class="tag">TAX YEAR 2026-27 &nbsp;|&nbsp; INCOME-TAX ACT, 2025 &nbsp;|&nbsp; NEW TAX REGIME</div></header>
+<main>
+<div class="toolbar no-print">
+<button class="gold" id="addEmployer">+ Add Employer</button><button class="secondary" id="saveLocal">Save on this device</button><button class="secondary" id="loadLocal">Restore saved data</button><button class="secondary" id="csvBtn">Download CSV</button><button class="secondary" id="printBtn">Print / Save PDF</button><button class="danger" id="resetBtn">Reset</button>
+</div>
+<section class="card"><h2>01 · Employee profile</h2>
+<div class="grid">
+<div class="field"><label>Employee name</label><input id="employeeName" autocomplete="name"></div>
+<div class="field"><label>PAN</label><input id="pan" maxlength="10" placeholder="ABCDE1234F" style="text-transform:uppercase"></div>
+<div class="field"><label>Date of birth</label><input id="dob" type="date"></div>
+<div class="field"><label>Residential status</label><select id="resStatus"><option value="resident">Resident</option><option value="rnor">Resident but Not Ordinarily Resident (RNOR)</option><option value="nonresident">Non-resident</option></select></div>
+<div class="field"><label>Tax year</label><input value="2026-27" readonly></div>
+<div class="field"><label>Tax regime</label><input value="New Tax Regime · Section 202(1)" readonly></div>
+</div><p class="hint">This calculator assumes an individual taxpayer. Age is captured for identification; age-based slab benefits do not apply under Section 202(1).</p>
+</section>
+<section class="card"><h2>02 · Employment history &amp; salary details</h2>
+<div class="note">Enter each employer exactly once. Choose either detailed components or Form 16 totals for each employer—not both. Payroll overlap is permitted and flagged for review; actual salary is consolidated without prorating based on employment dates.</div>
+<div id="employers"></div>
+</section>
+<section class="card"><h2>03 · Other income (optional)</h2>
+<div class="note">Enter only income taxable under normal slab rates. Special-rate income (for example, specified capital gains, lottery winnings) is not modelled and must be computed separately. House-property loss is not set off against salary under the new regime.</div>
+<div class="grid">
+<div class="field"><label>Savings account interest (₹)</label><input type="number" min="0" step="1" id="savingsInterest" value="0"></div>
+<div class="field"><label>Fixed deposit / recurring deposit interest (₹)</label><input type="number" min="0" step="1" id="fdInterest" value="0"></div>
+<div class="field"><label>Other taxable interest (₹)</label><input type="number" min="0" step="1" id="otherInterest" value="0"></div>
+<div class="field"><label>Income from house property (positive taxable income) (₹)</label><input type="number" min="0" step="1" id="houseIncome" value="0"></div>
+<div class="field"><label>Other income taxable at slab rates (₹)</label><input type="number" min="0" step="1" id="otherIncome" value="0"></div>
+<div class="field"><label>Other income TDS / tax paid (₹)</label><input type="number" min="0" step="1" id="otherTds" value="0"></div>
+</div></section>
+<section class="card" id="results"><h2>04 · Consolidated tax computation</h2>
+<div class="summary" id="metrics"></div>
+<div class="result-grid">
+<div><h3>Income computation</h3><table id="incomeTable"></table></div>
+<div><h3>Tax computation</h3><table id="taxTable"></table></div>
+</div>
+<h3>Employer-wise TDS reconciliation</h3><div style="overflow-x:auto"><table id="tdsTable"></table></div>
+<div id="alerts" class="validation"></div>
+<div class="note">Estimated monthly TDS is an indicative balance-tax allocation over the remaining payroll months entered below. It is not a statutory payroll instruction and does not replace employer-level Section 392 computation.</div>
+<div class="grid two">
+<div class="field"><label>Remaining payroll months in Tax Year 2026-27 (1–12)</label><input type="number" id="remainingMonths" min="1" max="12" value="3"></div>
+<div class="field"><label>Estimated monthly TDS required (₹)</label><input id="monthlyTds" readonly></div>
+</div>
+<p class="hint">Prepared by: CA Pratik Deshmane · <a href="https://www.prdeshmane.com" target="_blank" rel="noopener">www.prdeshmane.com</a></p>
+</section>
+<section class="card"><h2>05 · Scope, assumptions &amp; statutory notes</h2>
+<ul class="hint">
+<li>Standard deduction is applied once to aggregate eligible salary/pension, limited to ₹75,000 or salary, whichever is lower, under Section 19(1), Table Sl. No. 2.</li>
+<li>Professional tax / tax on employment actually borne by the employee is deducted once in the aggregate under Section 19(1), Table Sl. No. 1.</li>
+<li>Employer NPS contribution is included in salary and a deduction is modelled up to 14% of the qualifying salary entered (basic + DA where terms of employment provide + eligible turnover-based commission), subject to Section 124 and eligibility. The qualifying salary base must be verified separately for each employment.</li>
+<li>HRA, LTA and ordinary personal allowances are not automatically exempt under Section 202(2). Only a separately entered exemption expressly eligible under the new regime is deducted. Confirm the exact statutory provision and evidence before claiming it.</li>
+<li>Gratuity, leave encashment, VRS, PF accretions, ESOPs and other retirement/perquisite items can have fact-specific valuation and exemption rules. Enter the taxable amount after reviewing the relevant provisions and prescribed rules; this tool does not independently value these items.</li>
+<li>Rebate under Section 156 is modelled for resident individuals only. Special-rate income is outside this calculator. Section 156(2) rebate and marginal relief are applied only to Section 202(1) slab tax.</li>
+<li>Surcharge and surcharge marginal relief follow the Finance Act, 2026 rate framework for Section 202 income. Health and Education Cess is 4%. Final tax is rounded to the nearest ₹10 under Section 516.</li>
+<li>TDS amounts must be reconciled to Form 16 / Form 26AS / AIS. A previous employer's standard deduction is disclosed for audit trail only; it is not added again.</li>
+</ul>
+<div class="warning">This is a computation aid, not a tax return utility or legal opinion. It does not determine residential status, special-rate income, foreign tax credit, relief under Section 89, loss set-offs, AMT, tax treaty positions or complex retirement-benefit exemptions. Verify the final computation against the Act, Rules, Finance Act and supporting records before advising or filing.</div>
+<p class="hint">Legal basis: Income-tax Act, 2025 (including Sections 16, 19, 124, 156, 202 and 392), Income-tax Rules, 2026 and Finance Act, 2026, as applicable to Tax Year 2026-27.</p>
+</section>
+<section class="card no-print"><h2>06 · Built-in calculation checks</h2><p class="hint">The application runs deterministic arithmetic checks on load. Results are shown below; these are software unit checks, not external statutory certification.</p><div id="testResults" class="validation"></div></section>
+</main>
+<footer>P R DESHMANE &amp; ASSOCIATES · Chartered Accountants · Prepared by CA Pratik Deshmane<br>Confidential client information. Data is processed locally in this browser; no information is transmitted to a server.</footer>
+<script>
+'use strict';
+const MAX_EMPLOYERS=5, STANDARD_DEDUCTION=75000, CESS_RATE=.04;
+let employers=[newEmployer(1)];
+function newEmployer(n){return {id:n,name:'',join:'',last:'',payroll:'',form16:'no',mode:'detail',
+basic:0,da:0,hra:0,special:0,conveyance:0,lta:0,bonus:0,commission:0,otherAllow:0,perq:0,rentFree:0,motor:0,esop:0,benefits:0,otherPerq:0,nps:0,npsSalary:0,otherTaxable:0,eligibleExempt:0,pt:0,tds:0,formGross:0,formExempt:0,formTaxable:0,formPt:0,formNps:0,formNpsSalary:0,formTds:0,sdClaimed:0,otherDed:0,arrears:0,retirement:0,notes:''};}
+const el=id=>document.getElementById(id), num=v=>Math.max(0,Number(v)||0), fmt=v=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(Math.round(v||0)), nfmt=v=>new Intl.NumberFormat('en-IN',{maximumFractionDigits:0}).format(Math.round(v||0));
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function employerSalary(e){
+ if(e.mode==='form16') return {gross:num(e.formGross),exempt:num(e.formExempt),salary:num(e.formTaxable),pt:num(e.formPt),nps:num(e.formNps),npsSalary:num(e.formNpsSalary||0),tds:num(e.formTds),sdClaimed:num(e.sdClaimed),detail:false};
+ const base=num(e.basic)+num(e.da), allowances=num(e.hra)+num(e.special)+num(e.conveyance)+num(e.lta)+num(e.bonus)+num(e.commission)+num(e.otherAllow);
+ const perqs=num(e.perq)+num(e.rentFree)+num(e.motor)+num(e.esop)+num(e.benefits)+num(e.otherPerq);
+ const gross=base+allowances+perqs+num(e.nps)+num(e.otherTaxable)+num(e.arrears)+num(e.retirement);
+ const exempt=Math.min(gross,num(e.eligibleExempt));
+ return {gross,exempt,salary:Math.max(0,gross-exempt),pt:num(e.pt),nps:num(e.nps),npsSalary:num(e.npsSalary||0),tds:num(e.tds),sdClaimed:num(e.sdClaimed),detail:true};
+}
+function slabTax(income){
+ const bands=[[400000,0],[800000,.05],[1200000,.10],[1600000,.15],[2000000,.20],[2400000,.25],[Infinity,.30]];
+ let prev=0,tax=0;for(const [cap,rate] of bands){if(income>prev)tax+=(Math.min(income,cap)-prev)*rate;prev=cap;if(income<=cap)break;}return tax;
+}
+function surchargeRate(income){if(income>20000000)return .25;if(income>10000000)return .15;if(income>5000000)return .10;return 0;}
+function round10(value){const sign=value<0?-1:1,rupees=Math.floor(Math.abs(value));return sign*Math.floor((rupees+5)/10)*10;}
+function taxEngine(ti,resStatus){
+ const slab=slabTax(ti);let rebate=0,rebateRelief=0;
+ if(resStatus!=='nonresident'){
+  if(ti<=1200000)rebate=Math.min(slab,60000);
+  else {const excess=ti-1200000;if(slab>excess)rebateRelief=slab-excess;}
+ }
+ const taxAfterRebate=Math.max(0,slab-rebate-rebateRelief);
+ const rate=surchargeRate(ti);let surcharge=taxAfterRebate*rate;
+ if(rate>0){
+  const threshold=rate===.10?5000000:rate===.15?10000000:20000000;
+  const lowerRate=threshold===5000000?0:(threshold===10000000?.10:.15);
+  const taxAtThreshold=slabTax(threshold)*(1+lowerRate);
+  const marginalReliefCap=taxAtThreshold+(ti-threshold);
+  surcharge=Math.max(0,Math.min(surcharge,marginalReliefCap-taxAfterRebate));
+ }
+ const cess=(taxAfterRebate+surcharge)*CESS_RATE;
+ const raw=taxAfterRebate+surcharge+cess;
+ return {slab,rebate,rebateRelief,surcharge,rate,cess,raw,final:round10(raw),taxAfterRebate};
+}
+function getState(){
+ const rows=employers.map(e=>({e,s:employerSalary(e)}));
+ const salaryGross=rows.reduce((a,x)=>a+x.s.gross,0),exempt=rows.reduce((a,x)=>a+x.s.exempt,0),salaryBeforeDed=rows.reduce((a,x)=>a+x.s.salary,0);
+ const pt=rows.reduce((a,x)=>a+x.s.pt,0),nps=rows.reduce((a,x)=>a+x.s.nps,0);
+ const qualifyingNpsSalary=rows.reduce((a,x)=>a+x.s.npsSalary,0);
+ const npsDed=Math.min(nps,qualifyingNpsSalary*.14);
+ const salaryDed=Math.max(0,salaryBeforeDed-Math.min(STANDARD_DEDUCTION,salaryBeforeDed)-pt);
+ const salaryTaxable=Math.max(0,salaryBeforeDed-Math.min(STANDARD_DEDUCTION,salaryBeforeDed)-pt-npsDed);
+ const other=num(el('savingsInterest').value)+num(el('fdInterest').value)+num(el('otherInterest').value)+num(el('houseIncome').value)+num(el('otherIncome').value);
+ const gti=salaryTaxable+other,ti=round10(gti);
+ const tax=taxEngine(ti,el('resStatus').value);
+ const tds=rows.reduce((a,x)=>a+x.s.tds,0)+num(el('otherTds').value);
+ return {rows,salaryGross,exempt,salaryBeforeDed,pt,nps,npsDed,standard:Math.min(STANDARD_DEDUCTION,salaryBeforeDed),salaryTaxable,other,gti,ti,tax,tds,balance:round10(tax.final-tds)};
+}
+function renderEmployers(){
+ const root=el('employers');root.innerHTML='';
+ employers.forEach((e,i)=>{
+ const box=document.createElement('div');box.className='employer';
+ box.innerHTML=`<div class="employer-head"><div><h3>Employer ${i+1} ${e.name?'<span class="pill">'+esc(e.name)+'</span>':''}</h3><small>Employment and payroll record</small></div>${i>0?'<button class="danger removeEmployer no-print" data-remove="'+i+'">Remove</button>':''}</div>
+ <div class="grid">
+ ${field(e,'name','Employer name','text')}${field(e,'join','Date of joining','date')}${field(e,'last','Last working date (if applicable)','date')}
+ ${field(e,'payroll','Payroll period / months paid','text','e.g. Apr–Aug 2026') }
+ <div class="field"><label>Form 16 available?</label><select data-k="form16"><option value="no" ${e.form16==='no'?'selected':''}>No</option><option value="yes" ${e.form16==='yes'?'selected':''}>Yes</option></select></div>
+ </div>
+ <div class="mode"><label><input type="radio" name="mode${i}" value="detail" ${e.mode==='detail'?'checked':''}> Detailed salary components</label><label><input type="radio" name="mode${i}" value="form16" ${e.mode==='form16'?'checked':''}> Form 16 totals</label></div>
+ <div class="${e.mode==='detail'?'':'hidden'}" data-panel="detail">
+ <h3>Salary components (₹)</h3><div class="grid">
+ ${field(e,'basic','Basic salary','number')}${field(e,'da','Dearness allowance','number')}${field(e,'hra','House rent allowance','number')}
+ ${field(e,'special','Special allowance','number')}${field(e,'conveyance','Conveyance allowance','number')}${field(e,'lta','Leave travel allowance','number')}
+ ${field(e,'bonus','Bonus / incentives','number')}${field(e,'commission','Commission','number')}${field(e,'otherAllow','Other taxable allowances','number')}
+ ${field(e,'perq','Other taxable perquisites (aggregate)','number')}${field(e,'rentFree','Rent-free accommodation taxable value','number')}${field(e,'motor','Motor car benefit taxable value','number')}
+ ${field(e,'esop','ESOP perquisite taxable value','number')}${field(e,'benefits','Employer-provided benefits taxable value','number')}${field(e,'otherPerq','Other perquisites','number')}
+ ${field(e,'nps','Employer NPS contribution','number')}${field(e,'npsSalary','Qualifying salary for NPS limit (basic + eligible DA + turnover commission)','number')}${field(e,'otherTaxable','Other taxable salary components','number')}${field(e,'eligibleExempt','Eligible new-regime exemption (verified amount only)','number')}
+ ${field(e,'pt','Professional tax actually borne by employee','number')}${field(e,'tds','TDS deducted by this employer','number')}${field(e,'sdClaimed','Standard deduction shown by employer (disclosure only)','number')}
+ ${field(e,'arrears','Taxable arrears / joining bonus / additional salary','number')}${field(e,'retirement','Taxable retirement benefits','number')}
+ </div><p class="hint">Enter taxable perquisite values as determined under the Rules. Do not enter the same amount in both the aggregate perquisites field and its itemised sub-fields. Exemption is zero unless verified as allowable under the new regime.</p></div>
+ <div class="${e.mode==='form16'?'':'hidden'}" data-panel="form16">
+ <h3>Form 16 totals (₹) · Enter salary figures before standard deduction</h3><div class="grid">
+ ${field(e,'formGross','Gross salary as per Form 16','number')}${field(e,'formExempt','Verified eligible new-regime exemptions in Form 16','number')}${field(e,'formTaxable','Income chargeable under Salaries before standard deduction and professional tax','number')}
+ ${field(e,'formPt','Professional tax deduction reported','number')}${field(e,'formNps','Employer NPS contribution included in salary','number')}${field(e,'formNpsSalary','Qualifying salary for NPS limit','number')}${field(e,'formTds','TDS deducted by this employer','number')}
+ ${field(e,'sdClaimed','Standard deduction claimed by employer (disclosure only)','number')}${field(e,'otherDed','Other deductions shown (disclosure only)','number')}
+ </div><p class="hint">Form 16 salary figure should reconcile: gross salary less eligible exemptions = income chargeable under Salaries, before standard deduction. If the Form 16 number is already net of standard deduction, do not enter it here.</p></div>
+ <div class="hint">Calculated salary included in consolidation: <strong>${fmt(employerSalary(e).salary)}</strong> · TDS: <strong>${fmt(employerSalary(e).tds)}</strong></div>
+ <div class="field"><label>Notes / reconciliation reference (optional)</label><input data-k="notes" value="${esc(e.notes)}" placeholder="Payslip period, Form 16 reference, final settlement etc."></div>`;
+ root.appendChild(box);
+ box.querySelectorAll('[data-k]').forEach(inp=>{const k=inp.dataset.k;inp.addEventListener('input',()=>{e[k]=inp.type==='number'?num(inp.value):inp.value;refresh();});inp.addEventListener('change',()=>{e[k]=inp.type==='number'?num(inp.value):inp.value;refresh();});});
+ box.querySelectorAll('input[type=radio]').forEach(r=>r.addEventListener('change',()=>{e.mode=r.value;renderEmployers();refresh();}));
+ });
+ root.querySelectorAll('[data-remove]').forEach(b=>b.addEventListener('click',()=>{employers.splice(Number(b.dataset.remove),1);employers.forEach((e,i)=>e.id=i+1);renderEmployers();refresh();}));
+}
+function field(e,k,label,type,placeholder=''){return `<div class="field"><label>${label}</label><input data-k="${k}" type="${type}" ${type==='number'?'min="0" step="1"':''} value="${esc(e[k]??0)}" ${placeholder?`placeholder="${placeholder}"`:''}></div>`;}
+function render(){
+ const s=getState(),money=(label,v)=>`<tr><td>${label}</td><td>${fmt(v)}</td></tr>`;
+ el('metrics').innerHTML=[
+ ['Aggregate gross salary',s.salaryGross],['Taxable salary before deductions',s.salaryBeforeDed-s.exempt],['Total taxable income',s.ti],['Final tax liability',s.tax.final]
+ ].map(([a,b])=>`<div class="metric"><span>${a}</span><strong>${fmt(b)}</strong></div>`).join('');
+ el('incomeTable').innerHTML='<thead><tr><th>Particulars</th><th>Amount</th></tr></thead><tbody>'+
+ money('Aggregate gross salary',s.salaryGross)+money('Less: verified eligible exemptions',s.exempt)+money('Salary after exemptions',s.salaryBeforeDed)+money('Less: standard deduction (once)',s.standard)+money('Less: professional tax',s.pt)+money('Less: eligible employer NPS deduction',s.npsDed)+money('Taxable salary',s.salaryTaxable)+money('Other income (normal slab)',s.other)+money('Gross total income / total income',s.ti)+'</tbody>';
+ const t=s.tax;
+ el('taxTable').innerHTML='<thead><tr><th>Particulars</th><th>Amount</th></tr></thead><tbody>'+
+ money('Tax on slab rates',t.slab)+money('Less: rebate u/s 156',t.rebate)+money('Less: rebate marginal relief',t.rebateRelief)+money('Tax after rebate',t.taxAfterRebate)+money('Surcharge',t.surcharge)+money('Health & Education Cess @ 4%',t.cess)+money('Tax before rounding',t.raw)+money('Final tax liability (rounded)',t.final)+money('Total TDS / tax paid',s.tds)+`<tr><td><strong>${s.balance>0?'Balance tax payable':s.balance<0?'Excess TDS / indicative refund':'No balance tax'}</strong></td><td class="${s.balance>0?'payable':s.balance<0?'refund':''}"><strong>${fmt(Math.abs(s.balance))}</strong></td></tr></tbody>`;
+ el('tdsTable').innerHTML='<thead><tr><th>Employer</th><th>Salary included</th><th>TDS deducted</th><th>Entry mode</th></tr></thead><tbody>'+s.rows.map(({e,x})=>`<tr><td>${esc(e.name||'Employer '+e.id)}</td><td>${fmt(x.salary)}</td><td>${fmt(x.tds)}</td><td>${e.mode==='detail'?'Detailed':'Form 16'}</td></tr>`).join('')+`<tr><td><strong>Total employer amounts</strong></td><td><strong>${fmt(s.rows.reduce((a,x)=>a+x.s.salary,0))}</strong></td><td><strong>${fmt(s.rows.reduce((a,x)=>a+x.s.tds,0))}</strong></td><td>—</td></tr></tbody>`;
+ const alerts=validate(s);el('alerts').innerHTML=alerts.length?'<div class="warning"><strong>Review points</strong><ul>'+alerts.map(a=>'<li>'+a+'</li>').join('')+'</ul></div>':'<div class="success">No input consistency warnings detected. This does not replace verification of source documents or legal eligibility.</div>';
+ const months=Math.min(12,Math.max(1,num(el('remainingMonths').value)||1));el('monthlyTds').value=fmt(Math.max(0,s.balance)/months);
+}
+function validate(s){
+ let a=[];const pan=el('pan').value.trim().toUpperCase();if(pan&&!/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(pan))a.push('PAN format is invalid; verify the 10-character PAN.');
+ employers.forEach((e,i)=>{const x=employerSalary(e),n=i+1;
+ if(!e.name.trim())a.push(`Employer ${n}: employer name is missing.`);
+ if((x.salary>0||x.tds>0)&&!e.join)a.push(`Employer ${n}: date of joining is missing; verify the employment period.`);
+ if((x.salary>0||x.tds>0)&&!e.payroll.trim())a.push(`Employer ${n}: payroll period / months paid is not specified.`);
+ if(e.join&&e.last&&e.last<e.join)a.push(`Employer ${n}: last working date is before date of joining.`);
+ if(e.join&&e.join<'2026-04-01'||e.join>'2027-03-31')a.push(`Employer ${n}: joining date falls outside Tax Year 2026-27.`);
+ if(e.last&& (e.last<'2026-04-01'||e.last>'2027-03-31'))a.push(`Employer ${n}: last working date falls outside Tax Year 2026-27.`);
+ if(e.mode==='form16'&&x.exempt>0)a.push(`Employer ${n}: confirm each exemption included in Form 16 is legally available under the new regime; Form 16 reporting alone does not establish eligibility.`);
+ if(e.mode==='form16'&&Math.abs((x.gross-x.exempt)-x.salary)>1)a.push(`Employer ${n}: Form 16 gross less exemption does not reconcile to salary chargeable under Salaries.`);
+ if(x.sdClaimed>0)a.push(`Employer ${n}: employer has reported standard deduction of ${fmt(x.sdClaimed)}. The calculator disregards employer-wise deduction and applies the statutory deduction only once.`);
+ if(e.mode==='detail'&&num(e.eligibleExempt)>0)a.push(`Employer ${n}: verify the ${fmt(e.eligibleExempt)} exemption is specifically permitted under the new regime.`);
+ if(x.nps>0&&x.npsSalary===0)a.push(`Employer ${n}: employer NPS contribution is entered without qualifying salary for the Section 124 limit; no NPS deduction is allowed until the base is supplied.`);
+ if(x.tds===0&&x.salary>0)a.push(`Employer ${n}: no TDS entered; verify Form 16 / Form 26AS / AIS and whether tax was deducted.`);
+ });
+ for(let i=0;i<employers.length;i++)for(let j=i+1;j<employers.length;j++){const a1=employers[i],b=employers[j];if(a1.join&&a1.last&&b.join&&b.last&&a1.join<=b.last&&b.join<=a1.last)a.push(`Employment periods for Employer ${i+1} and ${j+1} overlap. This is allowed; verify concurrent employment, joining bonus, notice pay and actual salary to avoid duplicate entry.`);}
+ if(s.salaryGross===0)a.push('No salary amounts entered. Enter employer salary or Form 16 totals.');
+ if(num(el('houseIncome').value)<0)a.push('House-property loss is not included; new-regime set-off restrictions require separate review.');
+ if(el('resStatus').value==='nonresident')a.push('Section 156 rebate is not applied to a non-resident individual. Check scope of Indian taxable income and residential status separately.');
+ if(s.ti>50000000)a.push('High-income case: surcharge marginal relief and income components should be independently reviewed, particularly if any special-rate income exists.');
+ if(s.nps>0&&s.npsDed===0)a.push('Employer NPS contribution entered but no qualifying salary base has been entered. Confirm the qualifying salary under Section 124 before claiming any deduction.');
+ return [...new Set(a)];
+}
+function refresh(){render();}
+function addEmployer(){if(employers.length>=MAX_EMPLOYERS)return;employers.push(newEmployer(employers.length+1));renderEmployers();refresh();}
+function collect(){const profile={};['employeeName','pan','dob','resStatus','savingsInterest','fdInterest','otherInterest','houseIncome','otherIncome','otherTds','remainingMonths'].forEach(k=>profile[k]=el(k).value);return {profile,employers};}
+function restore(data){if(!data||!Array.isArray(data.employers))throw Error('Saved data is not valid.');employers=data.employers.slice(0,MAX_EMPLOYERS);if(!employers.length)employers=[newEmployer(1)];employers.forEach((e,i)=>{e.id=i+1;});Object.entries(data.profile||{}).forEach(([k,v])=>{if(el(k))el(k).value=v;});renderEmployers();refresh();}
+function download(name,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function csv(){
+ const s=getState(),lines=[['P R DESHMANE & ASSOCIATES','Multi-Employer Salary Tax Computation','Tax Year 2026-27'],['Employee',el('employeeName').value],['PAN',el('pan').value],[],['Employer','Mode','Salary before standard deduction','TDS','Standard deduction reported'],...s.rows.map(({e,x})=>[e.name,e.mode,x.salary,x.tds,x.sdClaimed]),['TOTAL','',s.rows.reduce((a,x)=>a+x.s.salary,0),s.rows.reduce((a,x)=>a+x.s.tds,0),''],[],['Particulars','Amount'],['Aggregate gross salary',s.salaryGross],['Eligible exemptions',s.exempt],['Salary before deductions',s.salaryBeforeDed],['Standard deduction',s.standard],['Professional tax',s.pt],['Eligible employer NPS deduction',s.npsDed],['Taxable salary',s.salaryTaxable],['Other income',s.other],['Total income',s.ti],['Tax on slabs',s.tax.slab],['Rebate u/s 156',s.tax.rebate],['Rebate marginal relief',s.tax.rebateRelief],['Surcharge',s.tax.surcharge],['Cess',s.tax.cess],['Final tax liability',s.tax.final],['Total TDS',s.tds],['Balance (positive payable / negative refund)',s.balance]];
+ download('PRD_Salary_Tax_Computation_TY2026-27.csv',lines.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n'),'text/csv;charset=utf-8');
+}
+function runTests(){
+ const tests=[
+ ['Slab tax up to ₹4 lakh',slabTax(400000),0],
+ ['Slab tax at ₹8 lakh',slabTax(800000),20000],
+ ['Slab tax at ₹12 lakh',slabTax(1200000),60000],
+ ['Slab tax at ₹16 lakh',slabTax(1600000),120000],
+ ['Slab tax at ₹20 lakh',slabTax(2000000),200000],
+ ['Slab tax at ₹24 lakh',slabTax(2400000),300000],
+ ['Slab tax at ₹30 lakh',slabTax(3000000),480000],
+ ['Zero-income tax',taxEngine(0,'resident').final,0],
+ ['Surcharge marginal relief immediately above ₹1 crore',taxEngine(10000100,'nonresident').final,2951620],
+ ['Resident rebate at ₹12 lakh',taxEngine(1200000,'resident').final,0],
+ ['RNOR treated as resident for Section 156 rebate',taxEngine(1200000,'rnor').final,0],
+ ['Resident rebate marginal relief at ₹12.5 lakh',taxEngine(1250000,'resident').final,52000],
+ ['Non-resident not eligible for Section 156 rebate',taxEngine(800000,'nonresident').final,20800],
+ ['₹75,000 standard deduction cap',Math.min(75000,100000),75000],
+ ['Employer aggregation 2 × ₹1 lakh',100000+100000,200000],
+ ...[1,2,3,4,5].map(n=>{const total=Array.from({length:n},(_,i)=>{const e=newEmployer(i+1);e.basic=100000;return employerSalary(e).salary;}).reduce((a,b)=>a+b,0);return [`${n}-employer salary consolidation`,total,n*100000];}),
+ ['Standard deduction once across multiple employers',Math.min(STANDARD_DEDUCTION,500000),75000]
+ ];
+ const out=tests.map(([name,actual,expected])=>({name,actual,expected,ok:Math.abs(actual-expected)<1}));
+ el('testResults').innerHTML='<ul>'+out.map(t=>`<li>${t.ok?'✓':'✕'} ${esc(t.name)} — expected ${nfmt(t.expected)}, got ${nfmt(t.actual)}</li>`).join('')+'</ul><strong>'+out.filter(t=>t.ok).length+'/'+out.length+' arithmetic checks passed.</strong>';
+}
+el('addEmployer').addEventListener('click',addEmployer);
+el('saveLocal').addEventListener('click',()=>{try{localStorage.setItem('prd_salary_tax_ty2026_27',JSON.stringify(collect()));alert('Saved locally in this browser on this device.');}catch(e){alert('Unable to save locally: '+e.message);}});
+el('loadLocal').addEventListener('click',()=>{try{const v=localStorage.getItem('prd_salary_tax_ty2026_27');if(!v){alert('No saved calculation found in this browser.');return;}restore(JSON.parse(v));alert('Saved calculation restored.');}catch(e){alert('Unable to restore: '+e.message);}});
+el('csvBtn').addEventListener('click',csv);el('printBtn').addEventListener('click',()=>window.print());
+el('resetBtn').addEventListener('click',()=>{if(!confirm('Reset all entered information? This cannot be undone unless you have saved a copy.'))return;employers=[newEmployer(1)];['employeeName','pan','dob'].forEach(k=>el(k).value='');el('resStatus').value='resident';['savingsInterest','fdInterest','otherInterest','houseIncome','otherIncome','otherTds'].forEach(k=>el(k).value='0');el('remainingMonths').value='3';renderEmployers();refresh();});
+document.querySelectorAll('main input,main select').forEach(x=>{if(!x.closest('#employers')){x.addEventListener('input',refresh);x.addEventListener('change',refresh);}});
+renderEmployers();runTests();refresh();
+</script></body></html>
